@@ -1,0 +1,43 @@
+name: Build and Deploy to Netlify
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    env:
+      HAS_NETLIFY_SECRETS: ${{ secrets.NETLIFY_AUTH_TOKEN != '' && secrets.NETLIFY_SITE_ID != '' }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify HTML site files
+        run: |
+          test -f public/index.html
+          grep -qi "<html" public/index.html
+          echo "HTML verification passed."
+
+      - name: Deploy to Netlify
+        if: env.HAS_NETLIFY_SECRETS == 'true'
+        uses: nwtgck/actions-netlify@v3.0
+        with:
+          publish-dir: './public'
+          production-branch: main
+          production-deploy: true
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          deploy-message: "Deploy from GitHub Actions (${{ github.sha }})"
+          enable-pull-request-comment: false
+          enable-commit-comment: false
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+
+      - name: Skip Netlify deploy when secrets are unset
+        if: env.HAS_NETLIFY_SECRETS != 'true'
+        run: |
+          echo "Skipping Netlify deploy: add NETLIFY_AUTH_TOKEN and NETLIFY_SITE_ID in repository secrets to enable live deployment."
