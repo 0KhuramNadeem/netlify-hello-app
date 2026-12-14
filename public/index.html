@@ -3,47 +3,147 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hello - Netlify CI/CD Demo</title>
+  <title>Hello from Khuram! — Netlify CI/CD</title>
   <style>
+    :root {
+      --bg-1: #090d16;
+      --bg-2: #0f172a;
+      --card: rgba(15, 23, 42, 0.78);
+      --border: rgba(56, 189, 248, 0.25);
+      --accent: #38bdf8;
+      --accent-2: #2dd4bf;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       min-height: 100vh;
       display: grid;
       place-items: center;
-      background: linear-gradient(135deg, #0f172a, #1e293b);
-      color: #f8fafc;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.18), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(45, 212, 191, 0.16), transparent 45%),
+        linear-gradient(135deg, var(--bg-1), var(--bg-2));
+      color: var(--text);
       padding: 24px;
     }
     .card {
-      max-width: 560px;
+      max-width: 680px;
       width: 100%;
-      background: rgba(30, 41, 59, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 16px;
-      padding: 36px;
-      text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 40px 36px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
     }
-    h1 { font-size: 2.25rem; margin-bottom: 12px; color: #38bdf8; }
-    p { line-height: 1.6; color: #cbd5e1; margin-bottom: 16px; }
-    .badge {
-      display: inline-block;
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       padding: 6px 14px;
       border-radius: 999px;
-      background: rgba(56, 189, 248, 0.15);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      color: #7dd3fc;
-      font-size: 0.875rem;
+      background: rgba(45, 212, 191, 0.12);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      color: #5eead4;
+      font-size: 0.8rem;
       font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #2dd4bf;
+      box-shadow: 0 0 10px #2dd4bf;
+    }
+    h1 {
+      font-size: clamp(2rem, 4vw, 2.75rem);
+      line-height: 1.15;
+      margin-bottom: 14px;
+      background: linear-gradient(90deg, #38bdf8, #2dd4bf);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    p {
+      line-height: 1.65;
+      color: #cbd5e1;
+      margin-bottom: 28px;
+      font-size: 1.02rem;
+    }
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .stage {
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .stage-title {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+    .stage-value {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #f1f5f9;
+    }
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(148, 163, 184, 0.15);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    code {
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.9em;
     }
   </style>
 </head>
 <body>
   <main class="card">
+    <div class="pill"><span class="dot"></span> Live CI/CD Pipeline Active</div>
     <h1>Hello from Khuram!</h1>
-    <p>This static site is automatically verified and deployed to Netlify on every <code>git push</code> using GitHub Actions.</p>
-    <span class="badge">CI/CD: GitHub Actions + Netlify (Auto-Deployed)</span>
+    <p>
+      This static web app is automatically validated, load-tested with Apache JMeter,
+      and deployed to Netlify on every <code>git push</code> via GitHub Actions.
+    </p>
+    <section class="pipeline" aria-label="CI/CD Stages">
+      <div class="stage">
+        <div class="stage-title">Source</div>
+        <div class="stage-value">GitHub Push (main)</div>
+      </div>
+      <div class="stage">
+        <div class="stage-title">Quality &amp; Load</div>
+        <div class="stage-value">HTML + JMeter 5.6.3</div>
+      </div>
+      <div class="stage">
+        <div class="stage-title">Hosting</div>
+        <div class="stage-value">Netlify Production</div>
+      </div>
+    </section>
+    <footer class="footer">
+      <span>Workflow: <code>.github/workflows/netlify.yml</code></span>
+      <span>Built in Ubuntu WSL</span>
+    </footer>
   </main>
 </body>
 </html>
