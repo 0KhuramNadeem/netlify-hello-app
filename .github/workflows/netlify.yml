@@ -59,6 +59,21 @@ jobs:
           name: jmeter-html-report
           path: /tmp/jmeter-reports/
 
+      - name: Prepare Netlify credentials
+        if: env.HAS_NETLIFY_SECRETS == 'true'
+        env:
+          RAW_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          RAW_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: |
+          CLEAN_TOKEN="$(printf '%s' "$RAW_TOKEN" | tr -d '[:space:]')"
+          CLEAN_SITE_ID="$(printf '%s' "$RAW_SITE_ID" | tr -d '[:space:]')"
+          echo "::add-mask::$CLEAN_TOKEN"
+          echo "::add-mask::$CLEAN_SITE_ID"
+          {
+            echo "NETLIFY_AUTH_TOKEN=$CLEAN_TOKEN"
+            echo "NETLIFY_SITE_ID=$CLEAN_SITE_ID"
+          } >> "$GITHUB_ENV"
+
       - name: Deploy to Netlify
         if: env.HAS_NETLIFY_SECRETS == 'true'
         uses: nwtgck/actions-netlify@v3.0
@@ -70,9 +85,6 @@ jobs:
           deploy-message: "Deploy from GitHub Actions (${{ github.sha }})"
           enable-pull-request-comment: false
           enable-commit-comment: false
-        env:
-          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
 
       - name: Skip Netlify deploy when secrets are unset
         if: env.HAS_NETLIFY_SECRETS != 'true'
