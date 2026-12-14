@@ -1,1 +1,4 @@
 .DS_Store
+jmeter-reports/
+*.jtl
+jmeter.log

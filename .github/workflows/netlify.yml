@@ -1,4 +1,4 @@
-name: Build and Deploy to Netlify
+name: Build, JMeter Test, and Deploy to Netlify
 
 on:
   push:
@@ -21,6 +21,43 @@ jobs:
           test -f public/index.html
           grep -qi "<html" public/index.html
           echo "HTML verification passed."
+
+      - name: Set up JDK 17 for JMeter
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install Apache JMeter
+        run: |
+          JMETER_VERSION="5.6.3"
+          curl -fsSL "https://dlcdn.apache.org//jmeter/binaries/apache-jmeter-${JMETER_VERSION}.tgz" -o /tmp/jmeter.tgz \
+            || curl -fsSL "https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-${JMETER_VERSION}.tgz" -o /tmp/jmeter.tgz
+          tar -xzf /tmp/jmeter.tgz -C /tmp
+          echo "/tmp/apache-jmeter-${JMETER_VERSION}/bin" >> "$GITHUB_PATH"
+
+      - name: Run JMeter Non-GUI Test against local site
+        run: |
+          python3 -m http.server 8080 --directory public >/tmp/http.log 2>&1 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
+          sleep 2
+          mkdir -p /tmp/jmeter-reports
+          jmeter -n \
+            -t tests/load-test.jmx \
+            -Jhost=127.0.0.1 \
+            -Jport=8080 \
+            -Jprotocol=http \
+            -l /tmp/jmeter-reports/results.jtl \
+            -e -o /tmp/jmeter-reports/html-report
+          cat /tmp/jmeter-reports/results.jtl
+          awk -F',' 'NR>1 && $8!="true" {print "Failed sample:", $0; failed=1} END {exit failed}' /tmp/jmeter-reports/results.jtl
+
+      - name: Upload JMeter Test Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: jmeter-html-report
+          path: /tmp/jmeter-reports/
 
       - name: Deploy to Netlify
         if: env.HAS_NETLIFY_SECRETS == 'true'
